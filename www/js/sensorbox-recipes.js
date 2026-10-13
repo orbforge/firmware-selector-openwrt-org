@@ -173,6 +173,22 @@ export function getRecipeById(recipes, id) {
   return recipes.find((r) => r.id === id);
 }
 
+// Returns why the Wi-Fi settings cannot produce a working client, or "" when
+// they can (including when no SSID is set, since the Wi-Fi section is then
+// left out of the image). These would otherwise fail silently on the device:
+// OpenWrt hands a station's key, SAE included, to wpa_supplicant as a WPA
+// passphrase, which must be 8-63 characters, and 6 GHz forbids open networks.
+export function wifiSettingsError({ ssid, password, encryption, band }) {
+  if (!ssid) return "";
+  if (encryption === "none") {
+    return band === "6g" ? "6 GHz networks cannot be open; pick WPA3 or another band." : "";
+  }
+  if (password.length < 8 || password.length > 63) {
+    return "Wi-Fi passwords are 8 to 63 characters. For a network with no password, set Security to Open.";
+  }
+  return "";
+}
+
 // Returns an array of {label, href} link objects for the given recipe.
 // Used in both the device-info area (on selection) and the download area
 // (after build) so the user has reference links at every stage.

@@ -10,6 +10,7 @@ import {
   mergedPackages,
   resolveKeys,
   assembleDefaults,
+  wifiSettingsError,
 } from "./sensorbox-recipes.js";
 import { submitBuild } from "./sensorbox-asu.js";
 
@@ -91,6 +92,9 @@ function wireForm() {
       } else {
         hide(wifiGroup);
       }
+      // The form's input event fires before this change handler, so
+      // re-check now that the Wi-Fi fields' visibility is settled.
+      validateForm();
     };
     updateWifiVisibility();
     const moduleSelect = document.getElementById("sensorbox-opt-wifi_module");
@@ -116,6 +120,18 @@ function wireForm() {
 
   form.addEventListener("input", validateForm);
   form.addEventListener("submit", onSubmit);
+
+  // An open network has no password to ask for.
+  const encryptionSelect = $("#sensorbox-wifi-encryption");
+  const updatePasswordVisibility = () => {
+    if (encryptionSelect.value === "none") {
+      hide("#sensorbox-wifi-password-group");
+    } else {
+      show("#sensorbox-wifi-password-group");
+    }
+  };
+  encryptionSelect.addEventListener("change", updatePasswordVisibility);
+  updatePasswordVisibility();
 
   // System telemetry: show/hide the URL/credentials sub-fields based
   // on the enable checkbox. Independent of recipe/device selection.
@@ -158,7 +174,24 @@ function wireForm() {
 function validateForm() {
   const device = $("#sensorbox-device").value;
   const rootPw = $("#sensorbox-root-password").value;
-  const valid = !!device && !!rootPw;
+  // Hidden Wi-Fi fields are never sent, so only check them when shown.
+  const wifiShown = !$("#sensorbox-wifi-group").classList.contains("hide");
+  const wifiError = wifiShown
+    ? wifiSettingsError({
+        ssid: $("#sensorbox-wifi-ssid").value.trim(),
+        password: $("#sensorbox-wifi-password").value,
+        encryption: $("#sensorbox-wifi-encryption").value,
+        band: $("#sensorbox-wifi-band").value,
+      })
+    : "";
+  const errorEl = $("#sensorbox-wifi-error");
+  errorEl.innerText = wifiError;
+  if (wifiError) {
+    show(errorEl);
+  } else {
+    hide(errorEl);
+  }
+  const valid = !!device && !!rootPw && !wifiError;
   $("#sensorbox-build").disabled = !valid;
   return valid;
 }
@@ -283,7 +316,12 @@ async function onSubmit(e) {
     // _common.yaml gates its Wi-Fi section on `when: wifi_ssid`, so the
     // whole Wi-Fi block is omitted when SSID is empty.
     wifi_ssid: $("#sensorbox-wifi-ssid").value.trim(),
-    wifi_password: $("#sensorbox-wifi-password").value,
+    // Blank for an open network, even if a password was typed before
+    // switching Security to Open; _common.yaml only sets a key when non-empty.
+    wifi_password:
+      $("#sensorbox-wifi-encryption").value === "none"
+        ? ""
+        : $("#sensorbox-wifi-password").value,
     wifi_encryption: $("#sensorbox-wifi-encryption").value,
     wifi_country: ($("#sensorbox-wifi-country").value || "US")
       .toUpperCase()

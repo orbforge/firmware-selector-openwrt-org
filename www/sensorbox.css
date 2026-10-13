@@ -110,6 +110,10 @@ header {
     color: #f0c0c8 !important;
   }
 
+  .sensorbox-field-error {
+    color: #f0a0b0;
+  }
+
   #sensorbox-status {
     background: #231536 !important;
     border-left-color: #7a2fd0 !important;
@@ -242,6 +246,12 @@ a:hover {
   color: #666;
   font-size: 0.9em;
   margin: 0.25em 0 0 1.75em;
+}
+
+.sensorbox-field-error {
+  color: #c0304f;
+  font-size: 0.9em;
+  margin: 0.25em 0 0 0;
 }
 
 #sensorbox-device-links {
