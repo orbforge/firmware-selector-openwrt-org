@@ -115,6 +115,15 @@
               />
             </div>
             <div>
+              <label for="sensorbox-wifi-encryption">Security</label>
+              <select id="sensorbox-wifi-encryption">
+                <option value="psk2">WPA2 (PSK)</option>
+                <option value="sae">WPA3 (SAE)</option>
+                <option value="sae-mixed">WPA2/WPA3 Mixed</option>
+                <option value="none">Open (no password)</option>
+              </select>
+            </div>
+            <div id="sensorbox-wifi-password-group">
               <label for="sensorbox-wifi-password">Wi-Fi Password</label>
               <div class="sensorbox-password-field">
                 <input
@@ -158,14 +167,7 @@
                 >2-letter country code (US, GB, DE, JP, AU, etc.)</span
               >
             </div>
-            <div>
-              <label for="sensorbox-wifi-encryption">Security</label>
-              <select id="sensorbox-wifi-encryption">
-                <option value="psk2">WPA2 (PSK)</option>
-                <option value="sae">WPA3 (SAE)</option>
-                <option value="sae-mixed">WPA2/WPA3 Mixed</option>
-              </select>
-            </div>
+            <p id="sensorbox-wifi-error" class="sensorbox-field-error hide"></p>
           </div>
 
           <div id="sensorbox-install-group" class="hide">

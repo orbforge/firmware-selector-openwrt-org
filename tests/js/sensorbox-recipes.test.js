@@ -7,6 +7,7 @@ import {
   assembleDefaults,
   recipeFilesDir,
   resolveSectionFiles,
+  wifiSettingsError,
 } from "../../www/js/sensorbox-recipes.js";
 
 // The browser loads Mustache as a global from the vendored UMD bundle;
@@ -202,5 +203,34 @@ describe("assembleDefaults with sections", () => {
       { "dev/x": "a\nSENSORBOX_FILE_EOF\nrm -rf /\n" }
     );
     assert.throws(() => assembleDefaults(null, recipe, values, ""), /SENSORBOX_FILE_EOF/);
+  });
+});
+
+describe("wifiSettingsError", () => {
+  const wifi = (o) => ({ ssid: "home", password: "", encryption: "psk2", band: "auto", ...o });
+
+  it("ignores everything when no SSID is set", () => {
+    assert.equal(wifiSettingsError(wifi({ ssid: "", password: "short" })), "");
+  });
+
+  it("accepts an open network with no password", () => {
+    assert.equal(wifiSettingsError(wifi({ encryption: "none" })), "");
+  });
+
+  it("rejects an open network on 6 GHz", () => {
+    assert.match(wifiSettingsError(wifi({ encryption: "none", band: "6g" })), /6 GHz/);
+  });
+
+  it("points a blank password at the Open option", () => {
+    assert.match(wifiSettingsError(wifi({ password: "" })), /Open/);
+  });
+
+  it("enforces the 8-63 character passphrase length for every WPA mode", () => {
+    for (const encryption of ["psk2", "sae", "sae-mixed"]) {
+      assert.notEqual(wifiSettingsError(wifi({ encryption, password: "1234567" })), "");
+      assert.equal(wifiSettingsError(wifi({ encryption, password: "12345678" })), "");
+      assert.equal(wifiSettingsError(wifi({ encryption, password: "x".repeat(63) })), "");
+      assert.notEqual(wifiSettingsError(wifi({ encryption, password: "x".repeat(64) })), "");
+    }
   });
 });
