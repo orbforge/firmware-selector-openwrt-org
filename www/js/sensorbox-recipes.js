@@ -181,7 +181,9 @@ export function getRecipeById(recipes, id) {
 export function wifiSettingsError({ ssid, password, encryption, band }) {
   if (!ssid) return "";
   if (encryption === "none") {
-    return band === "6g" ? "6 GHz networks cannot be open; pick WPA3 or another band." : "";
+    return band === "6g"
+      ? "6 GHz networks cannot be open; pick WPA3 or another band."
+      : "";
   }
   if (password.length < 8 || password.length > 63) {
     return "Wi-Fi passwords are 8 to 63 characters. For a network with no password, set Security to Open.";
